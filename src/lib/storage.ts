@@ -1,0 +1,124 @@
+export const PROGRESS_STORAGE_KEY = "rust-portal:progress:v1";
+export const SETUP_STORAGE_KEY = "rust-portal:setup-checklist:v1";
+export const THEME_STORAGE_KEY = "rust-portal:theme";
+
+export type ThemeMode = "dark" | "light";
+export type ProgressMap = Record<string, string[]>;
+export type SetupChecklistMap = Record<string, string[]>;
+
+const MAX_SLUGS_PER_LANG = 100;
+const MAX_SLUG_LENGTH = 120;
+const MAX_LANG_KEY_LENGTH = 40;
+const MAX_SETUP_ENTRIES = 50;
+const MAX_SETUP_STEPS = 30;
+const MAX_SETUP_ID_LENGTH = 80;
+
+export function readStorage(key: string): string | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function writeStorage(key: string, value: string): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+  try {
+    window.localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function parseProgressMap(raw: string | null): ProgressMap {
+  if (!raw) {
+    return {};
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      return {};
+    }
+
+    const result: ProgressMap = {};
+    for (const [lang, value] of Object.entries(parsed)) {
+      if (typeof lang !== "string" || lang.length === 0 || lang.length > MAX_LANG_KEY_LENGTH) {
+        continue;
+      }
+      if (!Array.isArray(value)) {
+        continue;
+      }
+      const uniqueSlugs = new Set<string>();
+      for (const item of value) {
+        if (typeof item === "string" && item.length > 0 && item.length <= MAX_SLUG_LENGTH) {
+          uniqueSlugs.add(item);
+          if (uniqueSlugs.size >= MAX_SLUGS_PER_LANG) {
+            break;
+          }
+        }
+      }
+      result[lang] = Array.from(uniqueSlugs);
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+export function parseThemeMode(raw: string | null): ThemeMode {
+  return raw === "light" ? "light" : "dark";
+}
+
+export function parseSetupChecklistMap(raw: string | null): SetupChecklistMap {
+  if (!raw) {
+    return {};
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      return {};
+    }
+
+    const result: SetupChecklistMap = {};
+    let entryCount = 0;
+    for (const [setupId, value] of Object.entries(parsed)) {
+      if (entryCount >= MAX_SETUP_ENTRIES) {
+        break;
+      }
+      if (
+        typeof setupId !== "string" ||
+        setupId.length === 0 ||
+        setupId.length > MAX_SETUP_ID_LENGTH
+      ) {
+        continue;
+      }
+      if (!Array.isArray(value)) {
+        continue;
+      }
+      const uniqueSteps = new Set<string>();
+      for (const item of value) {
+        if (
+          typeof item === "string" &&
+          item.length > 0 &&
+          item.length <= MAX_SETUP_ID_LENGTH
+        ) {
+          uniqueSteps.add(item);
+          if (uniqueSteps.size >= MAX_SETUP_STEPS) {
+            break;
+          }
+        }
+      }
+      result[setupId] = Array.from(uniqueSteps);
+      entryCount += 1;
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
