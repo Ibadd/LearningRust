@@ -71,4 +71,17 @@ export const rustModules: ModuleData[] = [
     status: "active",
     lessonSlugs: ["membangun-web-catatan-axum", "arena-tantangan-web-rust"],
   },
+  {
+    id: "modul-7",
+    number: 7,
+    title: "Testing, Lifetimes & Database SQLite",
+    subtitle: "Unit test bawaan, lifetime ('a) & database lokal",
+    description:
+      "Menjamin kode tetap aman saat berubah, memahami umur referensi ('a), dan menyimpan data permanen dengan SQLx.",
+    status: "active",
+    lessonSlugs: [
+      "menulis-test-dan-memahami-lifetime",
+      "menyimpan-data-sqlite-dengan-sqlx",
+    ],
+  },
 ];

@@ -12,6 +12,7 @@ export const rustCheatSheetCategories: string[] = [
   "Error & Collections",
   "Crates & Async",
   "Web (Axum)",
+  "Testing, Lifetimes & SQLx",
   "Cargo CLI",
 ];
 
@@ -439,6 +440,106 @@ async fn delete_note(Path(id): Path<u64>) -> StatusCode {
     Json(ErrorResponse { error: String::from("Input kosong") }),
 ));`,
     tags: ["axum", "statuscode", "error", "validasi", "result", "400"],
+  },
+  {
+    id: "test-cfg-mod",
+    title: "Modul Unit Test (#[cfg(test)] & #[test])",
+    category: "Testing, Lifetimes & SQLx",
+    summary:
+      "Kelompokkan fungsi uji di modul khusus yang hanya dikompilasi saat menjalankan `cargo test`.",
+    code: `#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cek_penjumlahan() {
+        assert_eq!(2 + 2, 4);
+    }
+}`,
+    tags: ["test", "cargo test", "cfg", "unit test"],
+  },
+  {
+    id: "test-assert-panic",
+    title: "Assertion & Uji Panic (assert_eq!, assert!, #[should_panic])",
+    category: "Testing, Lifetimes & SQLx",
+    summary:
+      "Periksa kesamaan nilai, kondisi boolean, atau pastikan fungsi berhenti (`panic`) pada input tidak valid.",
+    code: `#[test]
+fn cek_kondisi() {
+    assert_eq!(10 / 2, 5);
+    assert!(5 > 3);
+}
+
+#[test]
+#[should_panic(expected = "tidak valid")]
+fn harus_gagal() {
+    panic!("Input tidak valid");
+}`,
+    tags: ["assert", "assert_eq", "should_panic", "test"],
+  },
+  {
+    id: "lifetime-fn-annotation",
+    title: "Anotasi Lifetime 'a pada Fungsi",
+    category: "Testing, Lifetimes & SQLx",
+    summary:
+      "Hubungkan umur referensi hasil dengan referensi input saat fungsi menerima lebih dari satu referensi.",
+    code: `fn pilih_terpanjang<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.len() >= b.len() { a } else { b }
+}`,
+    tags: ["lifetime", "'a", "borrow", "reference", "dangling"],
+  },
+  {
+    id: "lifetime-static",
+    title: "Lifetime 'static",
+    category: "Testing, Lifetimes & SQLx",
+    summary:
+      "Menandakan referensi hidup selama seluruh program berjalan, umumnya dipakai untuk teks literal tetap.",
+    code: `let pesan: &'static str = "Hidup sampai program selesai";`,
+    tags: ["static", "lifetime", "str", "literal"],
+  },
+  {
+    id: "sqlx-sqlite-pool",
+    title: "Koneksi SqlitePool (SQLx 0.8 + Auto-Create)",
+    category: "Testing, Lifetimes & SQLx",
+    summary:
+      "Buka pool koneksi SQLite lokal dan buat file `.db` secara otomatis jika belum ada.",
+    code: `use std::str::FromStr;
+use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
+
+let opsi = SqliteConnectOptions::from_str("sqlite://catatan.db")?
+    .create_if_missing(true);
+let pool = SqlitePoolOptions::new()
+    .max_connections(5)
+    .connect_with(opsi)
+    .await?;`,
+    tags: ["sqlx", "sqlite", "pool", "database", "create_if_missing"],
+  },
+  {
+    id: "sqlx-query-bind",
+    title: "Query Ubah Data dengan .bind() (Anti SQL Injection)",
+    category: "Testing, Lifetimes & SQLx",
+    summary:
+      "Jalankan `INSERT`, `UPDATE`, atau `DELETE` secara aman memakai placeholder `?` dan `.bind(...)`.",
+    code: `let hasil = sqlx::query("INSERT INTO catatan (isi) VALUES (?)")
+    .bind("Belajar SQLx 0.8")
+    .execute(&pool)
+    .await?;
+let id_baru = hasil.last_insert_rowid();`,
+    tags: ["sqlx", "query", "bind", "insert", "delete", "sql injection"],
+  },
+  {
+    id: "sqlx-query-as-fromrow",
+    title: "Query Baca ke Struct (sqlx::query_as + FromRow)",
+    category: "Testing, Lifetimes & SQLx",
+    summary:
+      "Ubah baris hasil `SELECT` langsung menjadi `Vec<Struct>` dengan menempelkan `#[derive(FromRow)]`.",
+    code: `#[derive(sqlx::FromRow)]
+struct Catatan { id: i64, isi: String }
+
+let rows = sqlx::query_as::<_, Catatan>("SELECT id, isi FROM catatan")
+    .fetch_all(&pool)
+    .await?;`,
+    tags: ["sqlx", "query_as", "fromrow", "select", "sqlite"],
   },
   {
     id: "cli-new-run",
