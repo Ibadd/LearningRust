@@ -22,6 +22,7 @@ import type { LanguageCourse, LessonData, ModuleData } from "@/types/course";
 import { ChallengeCard } from "./ChallengeCard";
 import { CodeWalkthrough } from "./CodeWalkthrough";
 import { ConceptCard } from "./ConceptCard";
+import { LessonNotes } from "./LessonNotes";
 import { MiniQuiz } from "./MiniQuiz";
 import { PlaygroundButton } from "./PlaygroundButton";
 import { SetupWalkthrough } from "./SetupWalkthrough";
@@ -195,6 +196,14 @@ export function LessonView({
           }
         })}
       </div>
+
+      {/* Per-Lesson Personal Notes */}
+      <LessonNotes
+        key={`${course.lang}:${lesson.slug}`}
+        course={course}
+        module={module}
+        lesson={lesson}
+      />
 
       {/* Completion Action Bar (1-Level Interactive Card) */}
       <m.section
