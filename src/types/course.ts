@@ -132,12 +132,32 @@ export interface SetupWalkthroughData {
   };
 }
 
+export interface ChallengeChecklistItem {
+  id: string;
+  text: string;
+}
+
+export type ChallengeLevel = "mudah" | "menengah" | "bonus";
+
+export interface ChallengeCardData {
+  id: string;
+  level: ChallengeLevel;
+  title: string;
+  scenario: string;
+  checklist: ChallengeChecklistItem[];
+  hints: string[];
+  solutionCode: string;
+  solutionFilename?: string;
+  solutionExplanation: string;
+}
+
 export type LessonSection =
   | { type: "concept"; data: ConceptCardData }
   | { type: "setup"; data: SetupWalkthroughData }
   | { type: "walkthrough"; data: CodeWalkthroughData }
   | { type: "playground"; data: PlaygroundSectionData }
-  | { type: "quiz"; data: MiniQuizData };
+  | { type: "quiz"; data: MiniQuizData }
+  | { type: "challenge"; data: ChallengeCardData };
 
 export interface LessonData {
   slug: string;

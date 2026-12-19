@@ -51,4 +51,24 @@ export const rustModules: ModuleData[] = [
     status: "active",
     lessonSlugs: ["result-dan-operator-tanya", "vector-hashmap-dan-iterator"],
   },
+  {
+    id: "modul-5",
+    number: 5,
+    title: "Jembatan ke Proyek Nyata",
+    subtitle: "Crate luar, JSON dengan Serde & Async Tokio",
+    description:
+      "Pasang library luar dengan Cargo, ubah Struct ke JSON memakai Serde, dan kenali pola Async/Await dengan Tokio.",
+    status: "active",
+    lessonSlugs: ["crates-traits-dan-serde", "async-await-dasar-tokio"],
+  },
+  {
+    id: "modul-6",
+    number: 6,
+    title: "Proyek Mini: Web Sederhana dengan Axum",
+    subtitle: "Bangun & kembangkan Web Catatan di lokal",
+    description:
+      "Bangun aplikasi Web Catatan lengkap di komputer lokalmu dengan Axum 0.8, lalu taklukkan 3 tantangan fitur tambahan.",
+    status: "active",
+    lessonSlugs: ["membangun-web-catatan-axum", "arena-tantangan-web-rust"],
+  },
 ];

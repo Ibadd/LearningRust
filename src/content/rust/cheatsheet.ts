@@ -10,6 +10,8 @@ export const rustCheatSheetCategories: string[] = [
   "Slices",
   "Structs & Enums",
   "Error & Collections",
+  "Crates & Async",
+  "Web (Axum)",
   "Cargo CLI",
 ];
 
@@ -333,6 +335,110 @@ let total: i32 = [10, 25, 40].iter().filter(|&&x| x >= 20).sum();`,
     note: "Rantai iterator bersifat lazy dan baru berjalan ketika dipicu konsumen akhir seperti `.sum()`, `.count()`, atau `.collect()`.",
     tags: ["hashmap", "entry", "or_insert", "iterator", "filter", "sum"],
     playgroundCode: `use std::collections::HashMap;\n\nfn main() {\n    let mut hitung = HashMap::new();\n    *hitung.entry("rust").or_insert(0) += 1;\n    let total: i32 = [10, 25, 40].iter().filter(|&&x| x >= 20).sum();\n    println!("hitung={:?}, total={}", hitung, total);\n}`,
+  },
+  {
+    id: "crate-cargo-toml",
+    title: "Pasang Crate di Cargo.toml",
+    category: "Crates & Async",
+    summary:
+      "Tambahkan library luar beserta feature flag-nya lewat `Cargo.toml` atau perintah `cargo add`.",
+    code: `[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }`,
+    tags: ["cargo", "crate", "dependencies", "features", "toml"],
+  },
+  {
+    id: "serde-struct-json",
+    title: "Serde: Struct <-> JSON",
+    category: "Crates & Async",
+    summary:
+      "Tempelkan `Serialize` & `Deserialize` agar Struct bisa langsung diubah ke teks JSON dan dibaca kembali.",
+    code: `use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize)]
+struct Note { id: u64, isi: String }
+
+let json = serde_json::to_string(&note)?;
+let parsed: Note = serde_json::from_str(&json)?;`,
+    tags: ["serde", "json", "serialize", "deserialize", "trait", "derive"],
+  },
+  {
+    id: "tokio-async-join",
+    title: "#[tokio::main], .await & tokio::join!",
+    category: "Crates & Async",
+    summary:
+      "Nyalakan runtime Tokio untuk menjalankan fungsi `async` dan gabungkan tugas bersamaan dengan `join!`.",
+    code: `#[tokio::main]
+async fn main() {
+    let (a, b) = tokio::join!(tugas_satu(), tugas_dua());
+    println!("{:?} {:?}", a, b);
+}`,
+    tags: ["async", "await", "tokio", "join", "future"],
+  },
+  {
+    id: "axum-router-serve",
+    title: "Router & axum::serve (Axum 0.8)",
+    category: "Web (Axum)",
+    summary:
+      "Daftarkan rute HTTP ke `Router` lalu jalankan server lokal di port 3000 memakai `TcpListener`.",
+    code: `let app = Router::new()
+    .route("/", get(index))
+    .route("/api/notes", get(list_notes).post(create_note));
+
+let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await.unwrap();
+axum::serve(listener, app).await.unwrap();`,
+    tags: ["axum", "router", "serve", "http", "web"],
+  },
+  {
+    id: "axum-json-extractor",
+    title: "Json<T> Extractor & Response",
+    category: "Web (Axum)",
+    summary:
+      "Gunakan `Json(payload)` sebagai parameter untuk membaca body JSON, dan `Json(data)` sebagai balasan.",
+    code: `async fn create_note(Json(payload): Json<CreateNote>) -> Json<Note> {
+    Json(Note { id: 1, isi: payload.isi })
+}`,
+    tags: ["axum", "json", "extractor", "response", "post"],
+  },
+  {
+    id: "axum-shared-state",
+    title: "State<AppState> dengan Arc<Mutex<...>>",
+    category: "Web (Axum)",
+    summary:
+      "Bagikan data yang bisa diubah aman lintas request paralel lalu lampirkan dengan `.with_state(state)`.",
+    code: `type AppState = Arc<Mutex<Vec<Note>>>;
+
+async fn list_notes(State(state): State<AppState>) -> Json<Vec<Note>> {
+    let notes = state.lock().unwrap();
+    Json(notes.clone())
+}`,
+    tags: ["axum", "state", "arc", "mutex", "shared state"],
+  },
+  {
+    id: "axum-path-param",
+    title: "Path<T> Parameter Rute (/{id})",
+    category: "Web (Axum)",
+    summary:
+      "Tangkap segmen dinamis dari URL di Axum 0.8 memakai sintaks kurung kurawal `/{id}` dan extractor `Path`.",
+    code: `// Rute Axum 0.8: .route("/api/notes/{id}", delete(delete_note))
+async fn delete_note(Path(id): Path<u64>) -> StatusCode {
+    println!("Hapus catatan #{}", id);
+    StatusCode::NO_CONTENT
+}`,
+    tags: ["axum", "path", "params", "delete", "axum 0.8"],
+  },
+  {
+    id: "axum-status-response",
+    title: "Status HTTP Kustom (StatusCode, Json(...))",
+    category: "Web (Axum)",
+    summary:
+      "Gabungkan kode status HTTP (`201`, `400`, `404`) dengan body JSON, atau bungkus dalam `Result` untuk validasi.",
+    code: `return Err((
+    StatusCode::BAD_REQUEST,
+    Json(ErrorResponse { error: String::from("Input kosong") }),
+));`,
+    tags: ["axum", "statuscode", "error", "validasi", "result", "400"],
   },
   {
     id: "cli-new-run",

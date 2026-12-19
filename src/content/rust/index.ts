@@ -10,6 +10,10 @@ import { structDanMethodLesson } from "./lessons/m3-struct-dan-method";
 import { enumOptionMatchLesson } from "./lessons/m3-enum-option-match";
 import { resultErrorHandlingLesson } from "./lessons/m4-result-error-handling";
 import { collectionsIteratorLesson } from "./lessons/m4-collections-iterator";
+import { cratesTraitsSerdeLesson } from "./lessons/m5-crates-traits-serde";
+import { asyncAwaitTokioLesson } from "./lessons/m5-async-await-tokio";
+import { webCatatanAxumLesson } from "./lessons/m6-web-catatan-axum";
+import { arenaTantanganWebLesson } from "./lessons/m6-arena-tantangan-web";
 import { rustCheatSheet, rustCheatSheetCategories } from "./cheatsheet";
 
 export const rustCourse: LanguageCourse = {
@@ -17,7 +21,7 @@ export const rustCourse: LanguageCourse = {
   name: "Rust",
   tagline:
     "Belajar fondasi Rust lewat visualisasi alur memori, kuis instan, dan praktik ringan tanpa hafalan syntax.",
-  accentLabel: "Edisi Stabil • Modul 0–4 Aktif",
+  accentLabel: "Edisi Stabil • Modul 0–6 Aktif",
   editionLabel: "Rust 2021 / 2024",
   modules: rustModules,
   lessons: [
@@ -31,6 +35,10 @@ export const rustCourse: LanguageCourse = {
     enumOptionMatchLesson,
     resultErrorHandlingLesson,
     collectionsIteratorLesson,
+    cratesTraitsSerdeLesson,
+    asyncAwaitTokioLesson,
+    webCatatanAxumLesson,
+    arenaTantanganWebLesson,
   ],
   cheatSheetCategories: rustCheatSheetCategories,
   cheatSheet: rustCheatSheet,

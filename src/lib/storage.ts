@@ -1,10 +1,12 @@
 export const PROGRESS_STORAGE_KEY = "rust-portal:progress:v1";
 export const SETUP_STORAGE_KEY = "rust-portal:setup-checklist:v1";
+export const CHALLENGE_STORAGE_KEY = "rust-portal:challenge-checklist:v1";
 export const THEME_STORAGE_KEY = "rust-portal:theme";
 
 export type ThemeMode = "dark" | "light";
 export type ProgressMap = Record<string, string[]>;
 export type SetupChecklistMap = Record<string, string[]>;
+export type ChallengeChecklistMap = Record<string, string[]>;
 
 const MAX_SLUGS_PER_LANG = 100;
 const MAX_SLUG_LENGTH = 120;
@@ -12,6 +14,9 @@ const MAX_LANG_KEY_LENGTH = 40;
 const MAX_SETUP_ENTRIES = 50;
 const MAX_SETUP_STEPS = 30;
 const MAX_SETUP_ID_LENGTH = 80;
+const MAX_CHALLENGE_ENTRIES = 100;
+const MAX_CHALLENGE_ITEMS = 30;
+const MAX_CHALLENGE_ID_LENGTH = 80;
 
 export function readStorage(key: string): string | null {
   if (typeof window === "undefined") {
@@ -115,6 +120,54 @@ export function parseSetupChecklistMap(raw: string | null): SetupChecklistMap {
         }
       }
       result[setupId] = Array.from(uniqueSteps);
+      entryCount += 1;
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+export function parseChallengeChecklistMap(raw: string | null): ChallengeChecklistMap {
+  if (!raw) {
+    return {};
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      return {};
+    }
+
+    const result: ChallengeChecklistMap = {};
+    let entryCount = 0;
+    for (const [challengeId, value] of Object.entries(parsed)) {
+      if (entryCount >= MAX_CHALLENGE_ENTRIES) {
+        break;
+      }
+      if (
+        typeof challengeId !== "string" ||
+        challengeId.length === 0 ||
+        challengeId.length > MAX_CHALLENGE_ID_LENGTH
+      ) {
+        continue;
+      }
+      if (!Array.isArray(value)) {
+        continue;
+      }
+      const uniqueItems = new Set<string>();
+      for (const item of value) {
+        if (
+          typeof item === "string" &&
+          item.length > 0 &&
+          item.length <= MAX_CHALLENGE_ID_LENGTH
+        ) {
+          uniqueItems.add(item);
+          if (uniqueItems.size >= MAX_CHALLENGE_ITEMS) {
+            break;
+          }
+        }
+      }
+      result[challengeId] = Array.from(uniqueItems);
       entryCount += 1;
     }
     return result;

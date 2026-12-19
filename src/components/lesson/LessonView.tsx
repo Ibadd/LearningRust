@@ -19,6 +19,7 @@ import {
 import { highlightRustLine } from "@/lib/rust-highlight";
 import { useIsHydrated } from "@/lib/theme-store";
 import type { LanguageCourse, LessonData, ModuleData } from "@/types/course";
+import { ChallengeCard } from "./ChallengeCard";
 import { CodeWalkthrough } from "./CodeWalkthrough";
 import { ConceptCard } from "./ConceptCard";
 import { MiniQuiz } from "./MiniQuiz";
@@ -189,6 +190,8 @@ export function LessonView({
             }
             case "quiz":
               return <MiniQuiz key={section.data.id} data={section.data} />;
+            case "challenge":
+              return <ChallengeCard key={section.data.id} data={section.data} />;
           }
         })}
       </div>
